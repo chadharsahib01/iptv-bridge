@@ -4,7 +4,7 @@
 import { validateConfig } from './config';
 import { cleanTitle } from './cleaner';
 import { decodeItemId, encodeItemId, isItemId } from './id';
-import { getItems, getTitleMatches } from './provider';
+import { getGenres, getItems, getTitleMatches } from './provider';
 import { itemsToStreams, rankMatches } from './matcher';
 import { TMDBClient } from './tmdb';
 import { XtreamClient } from './xtream';
@@ -24,8 +24,23 @@ function tmdbFor(config: UserConfig, env: Env, ctx: ExecutionContext): TMDBClien
 
 export interface CatalogParams {
   type: string;
+  catalogId: string;
   extra: string;
   search: URLSearchParams;
+}
+
+
+function decodeCatalogCategoryId(catalogId: string): string | null | undefined {
+  const prefix = 'iptv_cat_';
+  if (!catalogId.startsWith(prefix)) return undefined;
+  try {
+    const encoded = catalogId.slice(prefix.length).replace(/-/g, '+').replace(/_/g, '/');
+    const binary = atob(encoded + '='.repeat((4 - (encoded.length % 4)) % 4));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
 }
 
 function readExtra(p: CatalogParams): { genre?: string; skip: number; search?: string } {
@@ -59,9 +74,18 @@ export async function handleCatalog(
 
   const kind = typeToKind(params.type);
   const { genre, skip, search } = readExtra(params);
+  const categoryId = decodeCatalogCategoryId(params.catalogId);
   const fallbackPoster = `${baseUrl}/logo.png`;
 
   let items = await getItems(config, kind, ctx);
+  if (categoryId !== undefined) {
+    if (categoryId === null) items = [];
+    else {
+      const categories = await getGenres(config, kind, ctx);
+      const category = categories.find((entry) => entry.id === categoryId);
+      items = category ? items.filter((item) => item.category === category.name) : [];
+    }
+  }
   if (genre) items = items.filter((i) => i.category === genre);
   if (search) {
     const q = search.toLowerCase();
