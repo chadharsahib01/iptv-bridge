@@ -4,7 +4,7 @@
 import { validateConfig } from './config';
 import { cleanTitle } from './cleaner';
 import { decodeItemId, encodeItemId, isItemId } from './id';
-import { getItems, getTitleMatches } from './provider';
+import { getGenres, getItems, getTitleMatches } from './provider';
 import { itemsToStreams, rankMatches } from './matcher';
 import { TMDBClient } from './tmdb';
 import { XtreamClient } from './xtream';
@@ -28,7 +28,20 @@ export interface CatalogParams {
   search: URLSearchParams;
 }
 
-function readExtra(p: CatalogParams): { genre?: string; skip: number; search?: string } {
+
+function decodeCatalogCategoryId(catalogId: string): string | null | undefined {
+  const prefix = 'iptv_cat_';
+  if (!catalogId.startsWith(prefix)) return undefined;
+  try {
+    const encoded = catalogId.slice(prefix.length).replace(/-/g, '+').replace(/_/g, '/');
+    const binary = atob(encoded + '='.repeat((4 - (encoded.length % 4)) % 4));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+\nfunction readExtra(p: CatalogParams): { genre?: string; skip: number; search?: string } {
   let genre = p.search.get('genre') || undefined;
   let search = p.search.get('search') || undefined;
   let skip = parseInt(p.search.get('skip') || '0', 10) || 0;
