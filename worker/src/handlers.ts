@@ -42,18 +42,6 @@ function decodeCatalogCategoryId(catalogId: string): string | null | undefined {
     return null;
   }
 }
-\nfunction decodeCatalogCategoryId(catalogId: string): string | null | undefined {
-  const prefix = 'iptv_cat_';
-  if (!catalogId.startsWith(prefix)) return undefined;
-  try {
-    const encoded = catalogId.slice(prefix.length).replace(/-/g, '+').replace(/_/g, '/');
-    const binary = atob(encoded + '='.repeat((4 - (encoded.length % 4)) % 4));
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  } catch {
-    return null;
-  }
-}
 
 function readExtra(p: CatalogParams): { genre?: string; skip: number; search?: string } {
   let genre = p.search.get('genre') || undefined;
