@@ -22,6 +22,9 @@ compatibility_date = "2024-09-23"
 # Serve the existing branded configurator/landing UI (public/) as static assets.
 # The Worker routes addon + api endpoints first (see src/index.ts) and delegates
 # everything else to this asset binding.
+# Enable isolated Cloudflare Worker Preview deployments for non-production branches.
+previews = {}
+
 [assets]
 directory = "../public"
 binding = "ASSETS"
@@ -33,6 +36,3 @@ TMDB_FALLBACK_KEY = "116f8e56d337e582db8e9eb6733d5cc5"
 
 # No secrets and no KV namespace are required: provider credentials live in each
 # user's manifest URL, never on the server.
-
-# Enable isolated Cloudflare Worker Preview deployments for non-production branches.
-previews = {}
