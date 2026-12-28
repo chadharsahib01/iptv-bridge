@@ -121,8 +121,9 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
   if (head === 'catalog' && route.length >= 3) {
     const config = decodeConfig(configStr);
     const type = route[1];
+    const catalogId = stripJson(route[2]);
     const extra = route.length >= 4 ? stripJson(route[3]) : '';
-    const params: CatalogParams = { type, extra, search: url.searchParams };
+    const params: CatalogParams = { type, catalogId, extra, search: url.searchParams };
     return handleCatalog(env, config, params, origin, ctx);
   }
 
